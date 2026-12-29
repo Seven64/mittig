@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # release.yml baut mit denselben Schritten
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Alle Actions sind auf einen Commit festgelegt: Ein verschobener Tag könnte sonst
+# fremden Code in das Setup bringen.
+jobs:
+  windows:
+    name: Testen und Setup bauen
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      UV_FROZEN: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install uv==0.13.17
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - name: Virtuelle Kamera bauen
+        run: uv run python tools/build.py kamera
+      - name: Virtuelle Kamera registrieren
+        run: uv run python -c "import sys; sys.path.insert(0, 'src'); from mittig import vcam; sys.exit(not vcam.register())"
+      - run: uv run pytest -v
+      - name: App und Setup bauen
+        run: uv run python tools/build.py app setup
+      - name: Setup installieren, prüfen, entfernen
+        run: uv run python tools/check_setup.py (Get-Item build/setup/*.exe)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup
+          path: build/setup
+          if-no-files-found: error
+          retention-days: 7
