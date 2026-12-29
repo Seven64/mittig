@@ -48,8 +48,9 @@ def read_camera(index: int, frames: int = 20) -> np.ndarray:
 
 def main() -> None:
     setup = Path(sys.argv[1]).resolve()
+    log = setup.parent.parent / "check_setup.log"  # nicht neben das Setup, der Ordner wird veröffentlicht
     app = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Mittig"
-    subprocess.run([setup, *SILENT, f"/LOG={setup.with_suffix('.log')}"], check=True, timeout=180)
+    subprocess.run([setup, *SILENT, f"/LOG={log}"], check=True, timeout=180)
     check((app / "Mittig.exe").is_file(), f"installiert in {app}")
     for bits in (64, 32):
         check(vcam.registered_dll(bits) == app / "kamera" / __version__ / f"MittigCam{bits}.dll", f"Kamera {bits} Bit")
