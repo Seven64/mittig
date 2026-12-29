@@ -1,0 +1,50 @@
+[project]
+name = "mittig"
+description = "Die Webcam folgt dem Gesicht: automatischer Zoom und eigene virtuelle Kamera für Windows"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "MIT"
+dynamic = ["version"]
+dependencies = [
+    "numpy==2.6.0",
+    "opencv-python-headless==5.1.0.95",
+    "PySide6-Essentials==6.12.1",
+]
+
+[dependency-groups]
+dev = [
+    "fonttools==4.69.1",
+    "pyinstaller==6.22.3",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "ziglang==0.17.1",
+]
+
+[build-system]
+requires = ["setuptools>=84"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "mittig.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mittig = ["assets/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+exclude = ["head_tracking.py", "legacy", "*.md"]
+target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+"src/mittig/ui.py" = ["E501"] # Stylesheet
+"tools/brand.py" = ["E501"] # SVG-Pfade
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
