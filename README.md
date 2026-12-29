@@ -1,295 +1,145 @@
-# 🎥 KI-Kopfverfolgung mit virtueller Kamera
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-black.svg">
+    <img src="docs/assets/logo-black.svg" alt="Mittig" height="64">
+  </picture>
+</h1>
+
+<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a></p>
+
+<p align="center">
+  Die Webcam folgt deinem Gesicht: Zoom und Schwenk laufen von selbst.<br>
+  Windows-App mit eigener virtueller Kamera, ohne OBS, ohne Adminrechte, ohne Cloud.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Seven64/mittig/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Seven64/mittig/ci.yml?branch=main&amp;label=CI&amp;labelColor=0A0A0A&amp;color=5A5A57" alt="Stand der CI"></a>
+  <a href="https://github.com/Seven64/mittig/releases/latest"><img src="https://img.shields.io/github/v/release/Seven64/mittig?label=Release&amp;labelColor=0A0A0A&amp;color=5A5A57" alt="Aktuelles Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-5A5A57?labelColor=0A0A0A" alt="Lizenz: MIT"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5A5A57?labelColor=0A0A0A" alt="Windows 10 und 11">
+</p>
 
-Ein intelligentes Kopfverfolgungssystem, das Ihr Gesicht erkennt und eine virtuelle Kamera automatisch zoomt und ausrichtet. Perfekt für Video-Calls, Streaming und kreative Anwendungen!
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#so-funktioniert-es">So funktioniert es</a> ·
+  <a href="#bedienung">Bedienung</a> ·
+  <a href="#grenzen">Grenzen</a> ·
+  <a href="#dokumentation">Dokumentation</a>
+</p>
 
-## 🎬 Demo-Video / Showdown
+![Mittig mit eingeblendetem Ausschnitt und erkanntem Gesicht](docs/images/kamerabild.png)
 
-![Demo‑Video](https://github.com/Seven64/head-tracking/raw/d46e026ffe1a14bf315369b1532f75e226f0392d/video/VCbhYCzgBF.gif)
+> [!NOTE]
+> Mittig hieß bis Version 1 „Head-Tracking“ und war ein Python-Skript, das OBS brauchte. Alte Links führen automatisch hierher.
+> Das Skript für macOS und Linux liegt weiter unter [`legacy/`](legacy/README.md).
 
+## Übersicht
 
+| Bereich | Was Mittig kann |
+|---|---|
+| **Verfolgung** | Findet Gesichter in Echtzeit, hält deins in der Bildmitte und zoomt passend. Kleines Wackeln bewegt die Kamera nicht |
+| **Eine Person oder alle** | Bleibt bei dir, auch wenn jemand durchs Bild läuft, oder zeigt immer die ganze Gruppe |
+| **Virtuelle Kamera** | Erscheint als „Mittig Camera“ in Video-Apps und Browsern. Mehrere Apps können sie gleichzeitig nutzen |
+| **Pause** | Schaltet die Webcam wirklich ab. Die anderen sehen ein neutrales Bild |
+| **Bild** | Ausgabe in 720p oder 1080p, Helligkeit, Spiegeln, Einzelbilder speichern |
+| **Alltag** | Läuft im Infobereich weiter, startet auf Wunsch mit Windows, helles und dunkles Design |
+| **Datenschutz** | Alles bleibt auf dem Rechner. Kein Konto, keine Telemetrie, keine Aufzeichnung |
 
+## Quickstart
 
-## ✨ Features
+Voraussetzung: Windows 10 (ab Version 1809) oder Windows 11 mit 64 Bit und eine Webcam.
 
-- **🎯 Automatische Gesichtserkennung** - Erkennt Ihr Gesicht in Echtzeit
-- **🔍 Dynamischer Zoom** - Passt automatisch den Zoomfaktor an
-- **📐 Intelligente Ausrichtung (Pan)** - Folgt dem Kopf sanft und ruckelfrei
-- **🎬 Virtuelle Kamera** - Funktioniert mit Zoom, Teams, OBS und mehr
-- **⚙️ Konfigurierbar** - Alle Parameter leicht anpassbar
-- **✅ PEP 8 konform** - Sauberer, professioneller Code
+**1. Installieren**
 
-## 🖥️ Systemanforderungen
+`Mittig-Setup-<Version>.exe` aus dem [aktuellen Release](https://github.com/Seven64/mittig/releases/latest) laden und starten. Die Datei ist
+nicht signiert, Windows warnt deshalb: [Prüfsumme vergleichen](docs/INSTALLATION.md#prüfsumme-vergleichen), dann „Weitere Informationen“ und
+„Trotzdem ausführen“.
 
-- **Python**: 3.8+
-- **Betriebssystem**: Windows, macOS, Linux
-- **Hardware**: 
-  - Webcam / integrierte Kamera
-  - Mindestens 4 GB RAM
-  - Multi-Core Prozessor empfohlen
+**2. Webcam wählen**
 
-## 📦 Installation
+Mittig öffnet sich und zeigt das Bild. Bei mehreren Kameras rechts oben die richtige auswählen.
 
-### Schritt 1: Python und pip installieren
+**3. In der Video-App „Mittig Camera“ einstellen**
 
-Stelle sicher, dass Python 3.8+ installiert ist:
-```bash
-python --version
-```
+Zum Beispiel in den Geräteeinstellungen von Teams, Zoom oder Meet. War die App schon offen, einmal neu starten. Mittig muss laufen, darf aber
+im Infobereich liegen.
 
-### Schritt 2: Repository klonen oder Dateien herunterladen
+Weiter geht es im [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md).
 
-```bash
-git clone https://github.com/dein-repo/head-tracking.git
-cd head-tracking
-```
+## So funktioniert es
 
-### Schritt 3: Abhängigkeiten installieren
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ausschnitt-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/ausschnitt-light.svg">
+  <img src="docs/assets/ausschnitt-light.svg" alt="Links das Kamerabild mit einer Person am Rand und gestricheltem Ausschnitt, rechts das Ergebnis: dieselbe Person größer und in der Mitte." width="100%">
+</picture>
+</p>
 
-```bash
-pip install -r requirements.txt
-```
+Mittig bewegt nicht die Kamera, sondern wählt einen Ausschnitt aus ihrem Bild. Er fährt weich an und bremst weich ab, egal wie viele Bilder die
+Webcam liefert.
 
-**Benötigte Pakete:**
-- `opencv-python` - Gesichtserkennung und Bildverarbeitung
-- `numpy` - Numerische Berechnungen
-- `pyvirtualcam` - Virtuelle Kamera
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architektur-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/architektur-light.svg">
+  <img src="docs/assets/architektur-light.svg" alt="Die Webcam liefert das Bild an Mittig. Mittig findet das Gesicht, wählt die Person, führt den Ausschnitt weich und schneidet zu. Über gemeinsamen Speicher geht das Bild an die virtuelle Kamera und von dort an Teams, Zoom, Browser, OBS und andere Apps." width="100%">
+</picture>
+</p>
 
-### Schritt 4: Programm ausführen
+- **Die Erkennung bremst das Video nicht.** Sie läuft neben der Bildschleife und nimmt immer nur das neueste Bild.
+- **Die virtuelle Kamera ist ein eigener, kleiner Treiber** ohne fremde Software. Er liegt offen im Ordner [`native/vcam`](native/vcam).
+- **Bilder verlassen den Rechner nicht.** Sie gehen über den Arbeitsspeicher direkt an die Video-App.
 
-```bash
-python head_tracking.py
-```
+Einzelheiten: [Technik](docs/TECHNIK.md).
 
-## 🚀 Verwendung
+## Bedienung
 
-### Grundlegende Bedienung
+| Taste | Wirkung |
+|---|---|
+| `P` | Pause: Webcam aus, die anderen sehen ein neutrales Bild |
+| `T` | Verfolgung ein oder aus |
+| `V` | Zwischen Ergebnis und Kamerabild wechseln |
+| `S` | Bild speichern, im Ordner `Bilder\Mittig` |
+| `F1` | Anleitung |
+| `Strg`+`Q` | Beenden |
 
-Das Programm startet automatisch mit Ihrer Standard-Webcam:
+Die Regler rechts wirken sofort und bleiben gespeichert. Was sie tun: [Bildführung einstellen](docs/BENUTZERHANDBUCH.md#4-bildführung-einstellen).
 
-| Taste | Funktion |
-|-------|----------|
-| **V** | Visualisierung umschalten (zeigt erkannte Gesichter) |
-| **Q** | Programm beenden |
+<details>
+<summary><b>Weitere Bilder der Oberfläche</b></summary>
 
-### Beispiel-Session
+| | |
+|---|---|
+| ![Ergebnis](docs/images/ergebnis.png) | ![Dunkles Design](docs/images/dunkel.png) |
+| Ergebnis: Das sehen die anderen | Dunkles Design, folgt der Windows-Einstellung |
 
-```
-$ python head_tracking.py
-Virtual camera: OBS Camera
-Press 'v' to toggle visualization
-Press 'q' to quit
-```
+Demo-Video der ersten Version: [ansehen](video/VCbhYCzgBF.mp4)
 
-Das Programm wird nun:
-1. ✅ Ihr Gesicht erkennen
-2. ✅ Automatisch zoomen und ausrichten
-3. ✅ Die virtuelle Kamera mit dem Output füttern
+</details>
 
-## ⚙️ Konfiguration
+## Grenzen
 
-Öffne `head_tracking.py` und passe diese Konstanten an:
+- **Nur Desktop-Apps und Browser.** Die Kamera-App von Windows und andere Store-Apps, die nur den neuen Kameraweg von Windows nutzen, zeigen
+  „Mittig Camera“ nicht an.
+- **Zoom kostet Schärfe.** Mittig vergrößert einen Ausschnitt. Mit einer Webcam in 1080p bleibt mehr übrig als mit 720p.
+- **Nicht signiert.** Für ein Zertifikat gibt es noch keinen Plan.
+- **Windows auf ARM** ist nicht getestet.
 
-```python
-# Wie groß soll das Gesicht im Bild sein? (25% der Bildbreite)
-IDEAL_FACE_WIDTH_RATIO = 0.25
+## Dokumentation
 
-# Zoom-Grenzen (verhindert zu extremes Verhalten)
-MIN_ZOOM = 1.0    # Minimaler Zoom (kein Rauszoomen)
-MAX_ZOOM = 2.5    # Maximaler Zoom (Pixelierung vermeiden)
+| Für | Dokument |
+|---|---|
+| Anwender | [Installation, Update, Entfernen](docs/INSTALLATION.md), [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md), [Hilfe bei Problemen](docs/BENUTZERHANDBUCH.md#7-hilfe-bei-problemen) |
+| Neugierige | [Technik](docs/TECHNIK.md), [Änderungen je Version](CHANGELOG.md) |
+| Entwicklung | [Bauen, testen, veröffentlichen](docs/ENTWICKLUNG.md), [Logo und Bilder](docs/assets/README.md) |
 
-# Glättungsfaktoren (kleinere = weichere Bewegung)
-SMOOTHING_FACTOR_PAN = 0.1    # Kopfbewegung
-SMOOTHING_FACTOR_ZOOM = 0.05  # Zoom-Bewegung
-```
-
-### Parameter erklären
-
-| Parameter | Bereich | Effekt |
-|-----------|---------|--------|
-| `IDEAL_FACE_WIDTH_RATIO` | 0.1 - 0.5 | Kleinere Werte = weiter raus, mehr "Headroom" |
-| `MAX_ZOOM` | 1.0 - 5.0 | Höhere Werte = näher heran, aber pixeliger |
-| `SMOOTHING_FACTOR_PAN` | 0.01 - 0.3 | Kleinere = langsamere, glattere Kopfbewegung |
-| `SMOOTHING_FACTOR_ZOOM` | 0.01 - 0.2 | Kleinere = sanfteres Zoomen |
-
-## 🔍 Wie es funktioniert
-
-### Die Kopfverfolgung im Detail
-
-```
-1. GESICHTSERKENNUNG (Cascade Classifier)
-   ↓
-   Eingabebild → Konvertierung zu Graustufen
-   ↓
-   Haar-Kaskade scannt nach Gesichtsmuster
-   ↓
-   Größtes erkanntes Gesicht wird ausgewählt
-
-2. ZOOM-BERECHNUNG
-   ↓
-   Aktuelle Gesichtsbreite gemessen
-   ↓
-   Zoomfaktor = Ideal-Breite / Aktuelle-Breite
-   ↓
-   Zoom begrenzt auf MIN_ZOOM bis MAX_ZOOM
-
-3. GLÄTTUNG (Smoothing)
-   ↓
-   Aktuelle Position + Ziel-Position blended
-   ↓
-   Formeln: new = old × (1 - factor) + target × factor
-   ↓
-   Ergebnis: ruckelfrei statt abrupt
-
-4. BILDTRANSFORMATION
-   ↓
-   Rechteckiger Ausschnitt berechnet
-   ↓
-   Bild zuschneiden und hochskalieren
-   ↓
-   An virtuelle Kamera senden
-```
-
-### Beispiel: Smoothing erklärt
-
-Stellen Sie sich vor, der Zoomfaktor soll von 1.0 auf 2.0 gehen:
-
-```python
-# Ohne Smoothing (abrupt, ruckelig):
-current_zoom = 2.0  # ← Sofort!
-
-# Mit Smoothing (factor=0.05, weich):
-current_zoom = 0.95 × 1.0 + 0.05 × 2.0 = 1.05  # Iteration 1
-current_zoom = 0.95 × 1.05 + 0.05 × 2.0 = 1.0975  # Iteration 2
-current_zoom = 0.95 × 1.0975 + 0.05 × 2.0 = 1.1426  # Iteration 3
-# ... langsam sich annähernd ...
-```
-
-Deshalb wirkt die Bewegung flüssig und nicht ruckelig.
-
-## 🐛 Häufige Probleme
-
-### Problem: "Kamera kann nicht geöffnet werden"
-
-**Ursache**: Kamera nicht vorhanden oder nicht verfügbar
-```bash
-# Lösung: Kamera-Index prüfen
-# Ändere in head_tracking.py:
-cap = cv2.VideoCapture(1)  # statt 0
-```
-
-### Problem: Gesicht wird nicht erkannt
-
-**Ursachen**:
-- ❌ Schlechte Beleuchtung → **Besseres Licht verwenden**
-- ❌ Zu weit weg vom Bildschirm → **Näher herangehen**
-- ❌ Gesicht teilweise verdeckt → **Behinderungen entfernen**
-
-**Lösung**: Erkennung anpassen:
-```python
-# In process_frame():
-faces = face_cascade.detectMultiScale(
-    gray, 
-    1.1,  # Scale factor (kleiner = präziser, langsamer)
-    5     # Min neighbors (höher = strengere Erkennung)
-)
-```
-
-### Problem: Bewegung ist zu ruckelig/zu träge
-
-**Zu träge** (verzögertes Folgen):
-- SMOOTHING_FACTOR erhöhen (z.B. 0.2)
-
-**Zu ruckelig** (abrupte Sprünge):
-- SMOOTHING_FACTOR senken (z.B. 0.02)
-
-### Problem: Virtuelle Kamera wird nicht erkannt
-
-**Windows**:
-```bash
-# OBS Virtual Camera installieren
-# https://obsproject.com/
-```
-
-**macOS/Linux**:
-```bash
-pip install pyvirtualcam
-# Die Virtualkamera sollte dann verfügbar sein
-```
-
-## 📁 Projektstruktur
-
-```
-head-tracking/
-├── head_tracking.py
-├── requirements.txt
-├── README.md
-├── DOKUMENTATION.md
-├── SETUP.md
-├── LICENSE
-├── .gitignore
-└── config/
-    └── default_config.yaml
-```
-
-## 🎓 Technische Hintergründe
-
-### Cascade Classifier (Haar-Kaskade)
-
-Das Programm nutzt OpenCV's vortrainiertes Modell:
-```python
-haarcascade_frontalface_default.xml
-```
-
-Dies ist ein **Machine Learning Modell**, das Gesichtsmuster erkennt:
-- ✅ Schnell (Echtzeit möglich)
-- ✅ Zuverlässig unter guten Bedingungen
-- ❌ Weniger genau bei extremen Winkeln
-- ❌ Braucht gute Beleuchtung
-
-### ROI (Region of Interest)
-
-Nur ein kleiner Bereich des Bildes wird verarbeitet:
-```python
-roi_x1 = int(np.clip(face_center[0] - zoom_width / 2, 0, width - zoom_width))
-roi_y1 = int(np.clip(face_center[1] - zoom_height / 2, 0, height - zoom_height))
-```
-
-Dies ist eine **Ausschneideoperation**, die:
-- 🔺 CPU-Ressourcen spart
-- 🔺 Bildqualität verbessert
-- 🔺 Zoom-Effekt erzeugt
-
-## 📋 Lizenz
-
-Dieses Projekt ist Open Source und kann frei verwendet werden.
-
-## 🤝 Beitragen
-
-Dein Feedback und deine Verbesserungen sind willkommen!
-
-### Pull Requests
-
-1. Fork das Projekt
-2. Feature-Branch erstellen: `git checkout -b feature/neue-funktion`
-3. Änderungen committen: `git commit -m "Neue Funktion hinzugefügt"`
-4. Push zum Branch: `git push origin feature/neue-funktion`
-5. Pull Request öffnen
-
-### Code-Standard
-
-Dieses Projekt folgt **PEP 8**:
-```bash
-pip install flake8
-flake8 head_tracking.py
-```
-
-## 📞 Support
-
-Bei Fragen oder Problemen:
-- 📧 Issues auf GitHub öffnen
-- 💬 Diskussionen starten
-- 📖 Dokumentation lesen
-
----
-
-**Viel Spaß mit dem Kopfverfolgungssystem!** 🎬✨
+## Hilfe und Sicherheit
+
+Fehler und Wünsche: [Issue anlegen](https://github.com/Seven64/mittig/issues/new/choose). Sicherheitslücken bitte nicht öffentlich melden,
+sondern wie in [SECURITY.md](.github/SECURITY.md) beschrieben.
+
+## Lizenz
+
+[MIT](LICENSE). Fremde Bestandteile stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
