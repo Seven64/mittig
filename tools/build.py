@@ -1,0 +1,130 @@
+"""Baut Mittig für Windows: Kamera-DLLs, App und Setup.
+
+Aufruf: python tools/build.py [kamera] [app] [setup] [--ausgabe ORDNER]
+Ohne Angabe laufen alle drei Schritte. Das Setup braucht Inno Setup 6 (ISCC im PATH, im
+Standardordner oder über die Umgebungsvariable ISCC)."""
+
+import argparse
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from importlib import metadata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = re.search(r'__version__ = "([^"]+)"', (ROOT / "src/mittig/__init__.py").read_text("utf-8"))[1]
+RESOURCE = """#include <windows.h>
+1 VERSIONINFO FILEVERSION {numbers} PRODUCTVERSION {numbers} FILEOS VOS_NT_WINDOWS32 FILETYPE VFT_DLL
+BEGIN
+  BLOCK "StringFileInfo" BEGIN BLOCK "040704b0" BEGIN
+    VALUE "CompanyName", "Seven64"
+    VALUE "FileDescription", "Mittig Camera"
+    VALUE "FileVersion", "{version}"
+    VALUE "ProductName", "Mittig"
+    VALUE "ProductVersion", "{version}"
+    VALUE "LegalCopyright", "Copyright (c) Nico Placzek, MIT"
+  END END
+  BLOCK "VarFileInfo" BEGIN VALUE "Translation", 0x407, 1200 END
+END
+"""
+
+
+def run(*command: object, **options) -> None:
+    print("+", " ".join(str(c) for c in command), flush=True)
+    subprocess.run([str(c) for c in command], check=True, **options)
+
+
+def build_camera(out: Path) -> None:
+    folder = out / "kamera"
+    folder.mkdir(parents=True, exist_ok=True)
+    resource = folder / "version.rc"
+    resource.write_text(RESOURCE.format(version=VERSION, numbers=",".join([*VERSION.split("."), "0"])), "utf-8")
+    source = ROOT / "native/vcam"
+
+    def compile_dll(target: tuple[str, int]) -> None:
+        arch, bits = target
+        run(
+            *(sys.executable, "-m", "ziglang", "c++", "-target", f"{arch}-windows-gnu", "-shared", "-O2", "-s"),
+            *("-fno-exceptions", "-fno-rtti", "-fno-sanitize=all", "-Wall", "-Wno-inconsistent-missing-override"),
+            *("-o", folder / f"MittigCam{bits}.dll", source / "vcam.cpp", source / "vcam.def", resource),
+            *("-lole32", "-loleaut32", "-luuid", "-lgdi32", "-luser32", "-ladvapi32"),
+        )
+
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(compile_dll, (("x86_64", 64), ("x86", 32))))
+    for rest in (*folder.glob("*.lib"), *folder.glob("*.pdb"), resource):
+        rest.unlink()
+
+
+def collect_licenses(target: Path) -> None:
+    """Lizenztexte aller mitgelieferten Bestandteile."""
+    target.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "LICENSE", target / "Mittig.txt")
+    shutil.copy(ROOT / "THIRD_PARTY_NOTICES.md", target)
+    shutil.copytree(ROOT / "installer/lizenzen", target, dirs_exist_ok=True)
+    python = Path(sys.base_prefix) / "LICENSE.txt"
+    if python.is_file():
+        shutil.copy(python, target / "Python.txt")
+    for package in ("numpy", "opencv-python-headless", "PySide6-Essentials", "shiboken6", "pyinstaller"):
+        for file in metadata.files(package) or []:
+            if ".dist-info" in str(file) and re.search(r"licen[sc]e|copying|notice", str(file), re.I):
+                source = Path(file.locate())
+                if source.is_file() and "Commercial" not in source.name:
+                    name = re.sub(r"[^\w.-]+", "_", str(file).split(".dist-info")[1].strip("\\/"))
+                    shutil.copy(source, target / f"{package}_{name}{'' if source.suffix else '.txt'}")
+
+
+def build_app(out: Path) -> None:
+    environment = {**os.environ, "MITTIG_VERSION": VERSION}
+    work, app = out / "pyinstaller", out / "app"
+    run(
+        *(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--log-level", "WARN"),
+        *("--workpath", work, "--distpath", app, ROOT / "installer/mittig.spec"),
+        env=environment,
+    )
+    target = app / "Mittig"
+    camera = target / "kamera" / VERSION
+    camera.mkdir(parents=True)
+    for dll in (out / "kamera").glob("*.dll"):
+        shutil.copy(dll, camera)
+    collect_licenses(target / "lizenzen")
+    size = sum(f.stat().st_size for f in target.rglob("*") if f.is_file())
+    print(f"App: {target}, {size / 1e6:.0f} MB")
+
+
+def find_iscc() -> str:
+    for candidate in (
+        os.environ.get("ISCC"),
+        shutil.which("ISCC"),
+        *(rf"{os.environ.get(v, '')}\Inno Setup 6\ISCC.exe" for v in ("ProgramFiles(x86)", "ProgramFiles")),
+        rf"{os.environ.get('LOCALAPPDATA', '')}\Programs\Inno Setup 6\ISCC.exe",
+    ):
+        if candidate and Path(candidate).is_file():
+            return candidate
+    sys.exit("Inno Setup 6 fehlt: winget install JRSoftware.InnoSetup")
+
+
+def build_setup(out: Path) -> None:
+    target = out / "setup"
+    app = out / "app" / "Mittig"
+    run(find_iscc(), "/Qp", f"/DVersion={VERSION}", f"/DApp={app}", f"/O{target}", ROOT / "installer/mittig.iss")
+    setup = target / f"Mittig-Setup-{VERSION}.exe"
+    checksum = hashlib.sha256(setup.read_bytes()).hexdigest()
+    (target / "SHA256SUMS").write_text(f"{checksum}  {setup.name}\n", "utf-8", newline="\n")
+    print(f"Setup: {setup}, {setup.stat().st_size / 1e6:.0f} MB, SHA-256 {checksum}")
+
+
+if __name__ == "__main__":
+    steps = {"kamera": build_camera, "app": build_app, "setup": build_setup}
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("schritte", nargs="*", metavar="schritt", help="kamera, app oder setup")
+    parser.add_argument("--ausgabe", type=Path, default=ROOT / "build")
+    arguments = parser.parse_args()
+    if unknown := set(arguments.schritte) - set(steps):
+        parser.error(f"unbekannter Schritt: {', '.join(unknown)}")
+    for step in arguments.schritte or steps:
+        steps[step](arguments.ausgabe.resolve())

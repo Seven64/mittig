@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke melden
+    url: https://github.com/Seven64/mittig/security/advisories/new
+    about: Bitte vertraulich melden, nicht als öffentliches Issue.
+  - name: Hilfe bei Problemen
+    url: https://github.com/Seven64/mittig/blob/main/docs/BENUTZERHANDBUCH.md#7-hilfe-bei-problemen
+    about: Häufige Probleme und ihre Lösung.

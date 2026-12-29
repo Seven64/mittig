@@ -270,3 +270,6 @@ datasets/
 
 # Ruby (falls auch Backend)
 # Gemfile.lock
+
+# Mittig
+!installer/mittig.spec
