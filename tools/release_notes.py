@@ -10,8 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 HINT = """
 ---
 
-**Installieren:** `Mittig-Setup-{version}.exe` laden und starten. Die Datei ist nicht signiert, Windows warnt deshalb.
-Vorher die [Prüfsumme vergleichen](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#prüfsumme-vergleichen).
+**Windows:** `Mittig-Setup-{version}.exe` laden und starten.
+**macOS ab 15:** `Mittig-{version}-macOS-Apple-Silicon.dmg` (M1 und neuer) oder `Mittig-{version}-macOS-Intel.dmg` laden. Zusätzlich nötig ist
+OBS Studio: [Installation unter macOS](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#macos).
+
+Die Dateien sind nicht bei Microsoft oder Apple beglaubigt, das System warnt deshalb. Vorher die [Prüfsumme vergleichen](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#prüfsumme-vergleichen).
 """
 
 

@@ -15,7 +15,8 @@ from PySide6.QtWidgets import QApplication
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from mittig import ui, vcam  # noqa: E402
+from mittig import ui  # noqa: E402
+from mittig.engine import vcam  # noqa: E402
 from mittig.settings import Settings  # noqa: E402
 
 DEMO = ROOT / "video" / "VCbhYCzgBF.mp4"

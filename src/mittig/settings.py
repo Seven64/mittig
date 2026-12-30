@@ -1,10 +1,11 @@
-"""Einstellungen des Benutzers, gespeichert in %APPDATA%\\Mittig\\settings.json."""
+"""Einstellungen des Benutzers, gespeichert in settings.json, Ort: settings_path()."""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
+import sys
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
@@ -70,6 +71,8 @@ class Settings:
 
 
 def settings_path() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Mittig" / "settings.json"
     return Path(os.environ.get("APPDATA", Path.home())) / "Mittig" / "settings.json"
 
 

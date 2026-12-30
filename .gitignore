@@ -273,3 +273,4 @@ datasets/
 
 # Mittig
 !installer/mittig.spec
+!installer/mittig-macos.spec

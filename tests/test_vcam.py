@@ -1,5 +1,6 @@
 """Virtuelle Kamera: gemeinsamer Speicher und, falls registriert, der ganze Weg bis in eine fremde App."""
 
+import sys
 import threading
 import time
 import uuid
@@ -7,6 +8,9 @@ import uuid
 import cv2
 import numpy as np
 import pytest
+
+if sys.platform != "win32":
+    pytest.skip("nur für Windows", allow_module_level=True)
 
 from mittig import vcam
 
