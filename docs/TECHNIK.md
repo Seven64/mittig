@@ -1,6 +1,6 @@
 # Technik
 
-**Stand:** 2026-12-29, Version 2.0.0. Für alle, die wissen wollen, wie Mittig arbeitet. Bauen und testen: [ENTWICKLUNG.md](ENTWICKLUNG.md)
+**Stand:** 2026-12-30. Für alle, die wissen wollen, wie Mittig arbeitet. Bauen und testen: [ENTWICKLUNG.md](ENTWICKLUNG.md)
 
 <p>
 <picture>
@@ -18,9 +18,11 @@
 | [`src/mittig/detector.py`](../src/mittig/detector.py) | Gesichter finden mit YuNet |
 | [`src/mittig/tracking.py`](../src/mittig/tracking.py) | Person auswählen und Ausschnitt führen, reine Rechnung ohne Bilder |
 | [`src/mittig/vcam.py`](../src/mittig/vcam.py) | Bilder an die virtuelle Kamera geben, Kamera registrieren, Webcams auflisten |
+| [`src/mittig/vcam_macos.py`](../src/mittig/vcam_macos.py) | Dasselbe für macOS, über die Kamera von OBS |
 | [`src/mittig/ui.py`](../src/mittig/ui.py) | Fenster und Infobereich |
 | [`src/mittig/settings.py`](../src/mittig/settings.py), [`system.py`](../src/mittig/system.py) | Einstellungen, Protokoll, Autostart, nur eine Instanz |
-| [`native/vcam/`](../native/vcam) | Die virtuelle Kamera, eine DLL in C++ |
+| [`native/vcam/`](../native/vcam) | Die virtuelle Kamera für Windows, eine DLL in C++ |
+| [`native/macos/`](../native/macos) | Bindeglied zu macOS in Objective-C++: Kamerazugriff, Kameraliste, Ausgabe |
 
 ## Vom Bild zum Ausschnitt
 
@@ -42,7 +44,7 @@ dieses Gesicht zählt wieder das größte. Im Gruppenmodus wird ein Rahmen um al
 **4. Zuschneiden.** Der Ausschnitt wird mit Bruchteilen von Pixeln berechnet und in einem Schritt skaliert. Auf ganze Pixel gerundet würden
 langsame Fahrten sichtbar ruckeln.
 
-## Virtuelle Kamera
+## Virtuelle Kamera unter Windows
 
 „Mittig Camera“ ist ein DirectShow-Quellfilter. Öffnet eine App die Kamera, lädt Windows die DLL **in den Prozess dieser App**. Dort holt sie die
 Bilder aus einem gemeinsamen Speicherbereich, den Mittig füllt.
@@ -75,9 +77,20 @@ sein Puffer wieder an die Reihe kommt. Sperren gibt es nicht, eine hängende App
 
 **Wer mitlesen kann:** Der Bereich ist für alle Programme desselben angemeldeten Benutzers lesbar, wie jede normale Kamera auch.
 
+## Virtuelle Kamera unter macOS
+
+Die Kamera-Erweiterung von OBS Studio (ab Version 30) hat zwei Datenströme: Einer geht an die Video-Apps, der andere nimmt Bilder entgegen.
+Mittig sucht über CoreMediaIO das Gerät „OBS Virtual Camera“ und legt seine Bilder in die Warteschlange des zweiten Stroms.
+
+- **Format:** BGRA in 1920 × 1080, so meldet OBS die Kamera an. Sendet Mittig in 720p, wird vorher vergrößert.
+- **Verbindung:** Fehlt die Kamera, versucht Mittig es alle zwei Sekunden neu. Nimmt sie drei Sekunden lang nichts an, wird neu verbunden.
+- **Ohne Mittig** zeigt die Kamera das Hinweisbild von OBS.
+- **„Wird gerade benutzt“** gibt es nicht, weil macOS das nicht meldet.
+- **Webcams** liest OpenCV über AVFoundation. Die Kameraliste sortiert `mittigcam.mm` wie OpenCV, damit die Nummern übereinstimmen.
+
 ## Einstellungen
 
-`%APPDATA%\Mittig\settings.json`. Unbekannte Felder werden übergangen, ungültige Werte einzeln durch die Vorgabe ersetzt.
+Windows: `%APPDATA%\Mittig\settings.json`, macOS: `~/Library/Application Support/Mittig/settings.json`. Unbekannte Felder werden übergangen, ungültige Werte einzeln durch die Vorgabe ersetzt.
 
 | Feld | Vorgabe | Erlaubt |
 |---|---|---|
@@ -100,6 +113,7 @@ sein Puffer wieder an die Reihe kommt. Sperren gibt es nicht, eine hängende App
 | Entscheidung | Grund |
 |---|---|
 | **Eigener Treiber statt OBS** | Ein Setup statt zwei, kein fremder Name in der Kameraliste. `pyvirtualcam` steht unter GPL und hätte die MIT-Lizenz der App verdrängt |
+| **Unter macOS doch OBS** | Eine eigene Kamera-Erweiterung lädt macOS nur mit Zertifikat und Freigabe aus einem kostenpflichtigen Apple-Entwicklerkonto. `pyvirtualcam` bleibt wegen der GPL außen vor, die Anbindung ist selbst geschrieben |
 | **DirectShow statt der neuen Kamera-Schnittstelle von Windows 11** | Läuft auch unter Windows 10 und ohne Adminrechte. Der Preis: Die Kamera-App von Windows zeigt sie nicht |
 | **YuNet statt Haar-Kaskade** | Erkennt auch gedrehte und teilweise verdeckte Gesichter, mit 230 KB klein und ohne Grafikkarte schnell genug |
 | **Python mit Qt** | Knüpft an Version 1 an, und OpenCV erledigt die Rechenarbeit in C++ |

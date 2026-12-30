@@ -10,7 +10,7 @@
 
 <p align="center">
   Your webcam follows your face: zoom and pan happen on their own.<br>
-  A Windows app with its own virtual camera. No OBS, no admin rights, no cloud.
+  On Windows with its own virtual camera, on macOS through the OBS Studio camera. No cloud.
 </p>
 
 <p align="center">
@@ -31,11 +31,13 @@
 |---|---|
 | **Tracking** | Finds faces in real time, keeps yours in the centre and zooms to match. Small movements do not move the camera |
 | **One person or everyone** | Stays with you when somebody walks past, or always frames the whole group |
-| **Virtual camera** | Shows up as “Mittig Camera” in video apps and browsers. Several apps can use it at once |
+| **Virtual camera** | Shows up as “Mittig Camera” in video apps and browsers, on macOS as “OBS Virtual Camera”. Several apps can use it at once |
 | **Pause** | Really switches the webcam off. Others see a neutral picture |
 | **Privacy** | Everything stays on your computer. No account, no telemetry, no recording |
 
 ## Quickstart
+
+### Windows
 
 You need 64-bit Windows 10 (1809 or later) or Windows 11 and a webcam.
 
@@ -44,19 +46,31 @@ You need 64-bit Windows 10 (1809 or later) or Windows 11 and a webcam.
 2. Pick your webcam at the top right.
 3. Select “Mittig Camera” in Teams, Zoom, Meet or any other video app. Restart that app if it was already open.
 
+### macOS
+
+You need macOS 15 or later, a webcam and [OBS Studio](https://obsproject.com/download) 30 or later.
+
+1. Install OBS, open it, click “Start Virtual Camera” once, allow the extension in System Settings, then quit OBS.
+2. Download `Mittig-<version>-macOS-Apple-Silicon.dmg` (M1 or newer) or `Mittig-<version>-macOS-Intel.dmg` and drag Mittig to Applications.
+3. Open Mittig. macOS blocks it because it is not notarized: go to System Settings → Privacy & Security and click “Open Anyway”.
+4. Allow camera access, then select “OBS Virtual Camera” in your video app.
+
+
 | Key | Effect |
 |---|---|
 | `P` | Pause (Pause): webcam off |
 | `T` | Tracking on or off (Verfolgung) |
 | `V` | Switch between result and full camera picture |
 | `S` | Save a picture to `Pictures\Mittig` |
-| `Ctrl`+`Q` | Quit |
+| `Ctrl`+`Q`, `⌘`+`Q` on a Mac | Quit |
 
 ## Limits
 
-- Desktop apps and browsers only. The Windows Camera app and some Store apps do not list “Mittig Camera”.
+- macOS needs OBS Studio: macOS only loads a camera of our own from apps signed with a paid Apple developer account. OBS has to be installed,
+  but not running.
+- On Windows, desktop apps and browsers only. The Windows Camera app and some Store apps do not list “Mittig Camera”.
 - Zooming enlarges a part of the picture and costs sharpness.
-- Windows on ARM is untested. The old script for macOS and Linux is in [`legacy/`](legacy/README.md).
+- Windows on ARM is untested. The old script, also for Linux, is in [`legacy/`](legacy/README.md).
 
 ## License
 

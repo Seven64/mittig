@@ -3,6 +3,17 @@
 Alle wichtigen Änderungen an Mittig. Aufbau nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Setup-Dateien und Prüfsummen stehen
 beim jeweiligen [Release](https://github.com/Seven64/mittig/releases).
 
+## [Unveröffentlicht]
+
+### Hinzugefügt
+
+- **App für macOS ab Version 15**, als DMG für Apple Silicon und Intel. Das Bild geht dort an „OBS Virtual Camera“, OBS Studio muss deshalb
+  installiert sein: [Installation unter macOS](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#macos).
+
+### Geändert
+
+- Liefert die Webcam fünf Sekunden lang kein Bild, gilt sie als ausgefallen, auch wenn ein einzelner Leseversuch hängt.
+
 ## [2.0.0] - 2026-12-29
 
 **Neuer Name:** Aus „Head-Tracking“ wird **Mittig**. Links auf das alte Repository führen automatisch weiter.

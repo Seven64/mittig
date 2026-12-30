@@ -1,7 +1,9 @@
 # Installation
 
-**Stand:** 2026-12-29, Version 2.0.0. Für alle, die Mittig einrichten, aktualisieren oder entfernen wollen.
+**Stand:** 2026-12-30. Für alle, die Mittig einrichten, aktualisieren oder entfernen wollen.
 Bedienung: [Benutzerhandbuch](BENUTZERHANDBUCH.md)
+
+Die Abschnitte bis „Wo liegt was?“ gelten für Windows. Für den Mac: [macOS](#macos)
 
 ## Voraussetzungen
 
@@ -81,3 +83,45 @@ Entfernen: `"%LOCALAPPDATA%\Programs\Mittig\unins000.exe" /VERYSILENT`. Die Eins
 | `%LOCALAPPDATA%\Mittig\logs` | Protokoll, höchstens 1,5 MB |
 | `Bilder\Mittig` | gespeicherte Bilder |
 | `HKEY_CURRENT_USER\Software\Classes\CLSID\{6B1F3C52-9D0E-4E57-8A4B-2F7C1D5E9A30}` | Eintrag der virtuellen Kamera |
+
+## macOS
+
+| Für | Nötig |
+|---|---|
+| Betriebssystem | macOS 15 oder neuer, Apple Silicon (M1 und neuer) oder Intel |
+| Virtuelle Kamera | [OBS Studio](https://obsproject.com/download) ab Version 30 im Ordner „Programme“ |
+| Kamera | jede Webcam, die macOS erkennt |
+
+Eine eigene Kamera lädt macOS nur aus Apps, die mit einem kostenpflichtigen Apple-Entwicklerkonto signiert sind. Mittig benutzt deshalb die
+Kamera, die OBS mitbringt.
+
+### OBS einmal einrichten
+
+1. OBS installieren und öffnen.
+2. „Virtuelle Kamera starten“ klicken. macOS meldet eine blockierte Erweiterung: In den Systemeinstellungen erlauben.
+3. „Virtuelle Kamera stoppen“ klicken und OBS beenden. Ab jetzt muss OBS nur noch installiert sein.
+
+### Mittig installieren
+
+1. Das passende DMG aus dem [aktuellen Release](https://github.com/Seven64/mittig/releases/latest) laden: `Mittig-<Version>-macOS-Apple-Silicon.dmg`
+   oder `Mittig-<Version>-macOS-Intel.dmg`. Welcher Chip im Mac steckt, zeigt das Apple-Menü unter *Über diesen Mac*.
+2. Prüfsumme vergleichen: `shasum -a 256 Mittig-*.dmg` muss dem Eintrag in `SHA256SUMS` entsprechen.
+3. DMG öffnen und Mittig in den Ordner „Programme“ ziehen.
+4. Mittig öffnen. macOS blockiert den ersten Start, weil Mittig nicht bei Apple beglaubigt ist. Danach *Systemeinstellungen → Datenschutz &
+   Sicherheit* öffnen, unten auf „Dennoch öffnen“ klicken und bestätigen
+   ([Anleitung von Apple](https://support.apple.com/de-de/102445)).
+5. Den Kamerazugriff erlauben.
+6. In der Video-App „OBS Virtual Camera“ wählen. War die App schon offen, einmal neu starten.
+
+**Aktualisieren:** Mittig beenden und die neue Version über die alte ziehen. macOS fragt danach meist noch einmal nach dem ersten Start und der
+Kamera, weil jede Version eine neue Signatur hat. Bleibt das Bild trotz Erlaubnis aus, hilft `tccutil reset Camera io.github.seven64.mittig`.
+
+**Entfernen:** „Beim Anmelden starten“ ausschalten, Mittig beenden und in den Papierkorb legen.
+
+| Ort | Inhalt |
+|---|---|
+| `/Applications/Mittig.app` | Programm, Lizenztexte in `Contents/Resources/lizenzen` |
+| `~/Library/Application Support/Mittig/settings.json` | Einstellungen |
+| `~/Library/Logs/Mittig` | Protokoll, höchstens 1,5 MB |
+| `~/Library/LaunchAgents/io.github.seven64.mittig.plist` | Start bei der Anmeldung, falls eingeschaltet |
+| `~/Pictures/Mittig` | gespeicherte Bilder |

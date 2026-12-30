@@ -10,7 +10,7 @@
 
 <p align="center">
   Die Webcam folgt deinem Gesicht: Zoom und Schwenk laufen von selbst.<br>
-  Windows-App mit eigener virtueller Kamera, ohne OBS, ohne Adminrechte, ohne Cloud.
+  Für Windows mit eigener virtueller Kamera, für macOS über die Kamera von OBS Studio. Ohne Cloud.
 </p>
 
 <p align="center">
@@ -18,6 +18,7 @@
   <a href="https://github.com/Seven64/mittig/releases/latest"><img src="https://img.shields.io/github/v/release/Seven64/mittig?label=Release&amp;labelColor=0A0A0A&amp;color=5A5A57" alt="Aktuelles Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-5A5A57?labelColor=0A0A0A" alt="Lizenz: MIT"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5A5A57?labelColor=0A0A0A" alt="Windows 10 und 11">
+  <img src="https://img.shields.io/badge/macOS-ab%2015-5A5A57?labelColor=0A0A0A" alt="macOS ab 15">
 </p>
 
 <p align="center">
@@ -32,7 +33,7 @@
 
 > [!NOTE]
 > Mittig hieß bis Version 1 „Head-Tracking“ und war ein Python-Skript, das OBS brauchte. Alte Links führen automatisch hierher.
-> Das Skript für macOS und Linux liegt weiter unter [`legacy/`](legacy/README.md).
+> Das alte Skript, auch für Linux, liegt weiter unter [`legacy/`](legacy/README.md).
 
 ## Übersicht
 
@@ -40,13 +41,15 @@
 |---|---|
 | **Verfolgung** | Findet Gesichter in Echtzeit, hält deins in der Bildmitte und zoomt passend. Kleines Wackeln bewegt die Kamera nicht |
 | **Eine Person oder alle** | Bleibt bei dir, auch wenn jemand durchs Bild läuft, oder zeigt immer die ganze Gruppe |
-| **Virtuelle Kamera** | Erscheint als „Mittig Camera“ in Video-Apps und Browsern. Mehrere Apps können sie gleichzeitig nutzen |
+| **Virtuelle Kamera** | Erscheint als „Mittig Camera“ in Video-Apps und Browsern, unter macOS als „OBS Virtual Camera“. Mehrere Apps können sie gleichzeitig nutzen |
 | **Pause** | Schaltet die Webcam wirklich ab. Die anderen sehen ein neutrales Bild |
 | **Bild** | Ausgabe in 720p oder 1080p, Helligkeit, Spiegeln, Einzelbilder speichern |
-| **Alltag** | Läuft im Infobereich weiter, startet auf Wunsch mit Windows, helles und dunkles Design |
+| **Alltag** | Läuft im Infobereich weiter, startet auf Wunsch bei der Anmeldung, helles und dunkles Design |
 | **Datenschutz** | Alles bleibt auf dem Rechner. Kein Konto, keine Telemetrie, keine Aufzeichnung |
 
 ## Quickstart
+
+**macOS:** Die Schritte stehen unter [Installation, macOS](docs/INSTALLATION.md#macos). Der Rest dieses Abschnitts gilt für Windows.
 
 Voraussetzung: Windows 10 (ab Version 1809) oder Windows 11 mit 64 Bit und eine Webcam.
 
@@ -89,7 +92,7 @@ Webcam liefert.
 </p>
 
 - **Die Erkennung bremst das Video nicht.** Sie läuft neben der Bildschleife und nimmt immer nur das neueste Bild.
-- **Die virtuelle Kamera ist ein eigener, kleiner Treiber** ohne fremde Software. Er liegt offen im Ordner [`native/vcam`](native/vcam).
+- **Unter Windows ist die virtuelle Kamera ein eigener, kleiner Treiber** ohne fremde Software. Er liegt offen im Ordner [`native/vcam`](native/vcam).
 - **Bilder verlassen den Rechner nicht.** Sie gehen über den Arbeitsspeicher direkt an die Video-App.
 
 Einzelheiten: [Technik](docs/TECHNIK.md).
@@ -103,7 +106,7 @@ Einzelheiten: [Technik](docs/TECHNIK.md).
 | `V` | Zwischen Ergebnis und Kamerabild wechseln |
 | `S` | Bild speichern, im Ordner `Bilder\Mittig` |
 | `F1` | Anleitung |
-| `Strg`+`Q` | Beenden |
+| `Strg`+`Q`, am Mac `⌘`+`Q` | Beenden |
 
 Die Regler rechts wirken sofort und bleiben gespeichert. Was sie tun: [Bildführung einstellen](docs/BENUTZERHANDBUCH.md#4-bildführung-einstellen).
 
@@ -121,7 +124,9 @@ Demo-Video der ersten Version: [ansehen](video/VCbhYCzgBF.mp4)
 
 ## Grenzen
 
-- **Nur Desktop-Apps und Browser.** Die Kamera-App von Windows und andere Store-Apps, die nur den neuen Kameraweg von Windows nutzen, zeigen
+- **Unter macOS ist OBS Studio nötig.** Eine eigene Kamera lädt macOS nur aus Apps, die mit einem kostenpflichtigen Apple-Entwicklerkonto
+  signiert sind. OBS muss installiert sein, aber nicht laufen.
+- **Windows: Nur Desktop-Apps und Browser.** Die Kamera-App von Windows und andere Store-Apps, die nur den neuen Kameraweg von Windows nutzen, zeigen
   „Mittig Camera“ nicht an.
 - **Zoom kostet Schärfe.** Mittig vergrößert einen Ausschnitt. Mit einer Webcam in 1080p bleibt mehr übrig als mit 720p.
 - **Nicht signiert.** Für ein Zertifikat gibt es noch keinen Plan.

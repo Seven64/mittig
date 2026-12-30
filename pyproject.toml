@@ -1,6 +1,6 @@
 [project]
 name = "mittig"
-description = "Die Webcam folgt dem Gesicht: automatischer Zoom und eigene virtuelle Kamera für Windows"
+description = "Die Webcam folgt dem Gesicht: automatischer Zoom und virtuelle Kamera für Windows und macOS"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "MIT"
