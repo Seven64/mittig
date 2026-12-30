@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from importlib import metadata
 from pathlib import Path
@@ -146,7 +147,15 @@ def build_dmg(out: Path) -> None:
     with tempfile.TemporaryDirectory() as folder:
         run("ditto", out / "app" / "Mittig.app", Path(folder) / "Mittig.app")
         (Path(folder) / "Applications").symlink_to("/Applications")
-        run("hdiutil", "create", "-volname", "Mittig", "-srcfolder", folder, "-format", "UDZO", "-ov", dmg)
+        command = ("hdiutil", "create", "-volname", "Mittig", "-srcfolder", folder, "-format", "UDZO", "-ov", dmg)
+        for attempt in range(3):  # meldet gelegentlich „Resource busy“, solange der Virenscanner von macOS liest
+            try:
+                run(*command)
+                break
+            except subprocess.CalledProcessError:
+                if attempt == 2:
+                    raise
+                time.sleep(5)
     write_checksum(dmg)
 
 

@@ -9,7 +9,7 @@
 #include <string.h>
 #include <vector>
 
-#define MT_EXPORT extern "C" __attribute__((visibility("default")))
+#define MITTIG_API extern "C" __attribute__((visibility("default")))
 
 static NSString *const kCameraName = @"OBS Virtual Camera";
 
@@ -53,7 +53,7 @@ static bool findCamera(CMIODeviceID &device, CMIOStreamID &sink) {
 }
 
 // 0 = noch nicht entschieden (macOS fragt jetzt nach), 1 = gesperrt, 2 = abgelehnt, 3 = erlaubt
-MT_EXPORT int MtCameraAccess(void) {
+MITTIG_API int MtCameraAccess(void) {
     @autoreleasepool {
         AVAuthorizationStatus status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
         static dispatch_once_t once;
@@ -67,7 +67,7 @@ MT_EXPORT int MtCameraAccess(void) {
 
 // Eine Zeile je Kamera: Name, Tabulator, Kennung. Die Reihenfolge ist die von OpenCV (cap_avfoundation_mac.mm),
 // die Zeilennummer also der Index für cv2.VideoCapture. Rückgabe: Anzahl oder -1, wenn der Puffer nicht reicht.
-MT_EXPORT int MtListCameras(char *buffer, int size) {
+MITTIG_API int MtListCameras(char *buffer, int size) {
     @autoreleasepool {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -90,7 +90,7 @@ MT_EXPORT int MtListCameras(char *buffer, int size) {
     }
 }
 
-MT_EXPORT bool MtCameraAvailable(void) {
+MITTIG_API bool MtCameraAvailable(void) {
     @autoreleasepool {
         CMIODeviceID device;
         CMIOStreamID sink;
@@ -98,7 +98,7 @@ MT_EXPORT bool MtCameraAvailable(void) {
     }
 }
 
-MT_EXPORT void MtClose(MtCamera *camera) {
+MITTIG_API void MtClose(MtCamera *camera) {
     if (!camera) return;
     if (camera->running) CMIODeviceStopStream(camera->device, camera->stream);
     if (camera->queue) CFRelease(camera->queue);
@@ -107,7 +107,7 @@ MT_EXPORT void MtClose(MtCamera *camera) {
     delete camera;
 }
 
-MT_EXPORT MtCamera *MtOpen(int width, int height) {
+MITTIG_API MtCamera *MtOpen(int width, int height) {
     @autoreleasepool {
         MtCamera *camera = new MtCamera;
         camera->width = width;
@@ -134,7 +134,7 @@ MT_EXPORT MtCamera *MtOpen(int width, int height) {
 }
 
 // BGRA-Bild in der Größe aus MtOpen. 1 = gesendet, 0 = Warteschlange noch voll, -1 = Fehler
-MT_EXPORT int MtSend(MtCamera *camera, const uint8_t *pixels, int stride) {
+MITTIG_API int MtSend(MtCamera *camera, const uint8_t *pixels, int stride) {
     @autoreleasepool {
         if (CMSimpleQueueGetCount(camera->queue) >= CMSimpleQueueGetCapacity(camera->queue)) return 0;
         CVPixelBufferRef image = nullptr;

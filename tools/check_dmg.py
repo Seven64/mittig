@@ -53,6 +53,12 @@ def finds_face(picture: Path) -> bool:
     return False
 
 
+def quit_app(pid: int) -> None:
+    """Wie „Beenden“ im Dock, ohne Freigabe für Automation."""
+    script = f"ObjC.import('AppKit'); $.NSRunningApplication.runningApplicationWithProcessIdentifier({pid}).terminate"
+    subprocess.run(["osascript", "-l", "JavaScript", "-e", script], check=True, timeout=60)
+
+
 def main() -> None:
     dmg = Path(sys.argv[1]).resolve()
     results = dmg.parent.parent / "pruefung"  # nicht neben das DMG, der Ordner wird veröffentlicht
@@ -72,8 +78,8 @@ def main() -> None:
             time.sleep(8)
             check(process.poll() is None, "App läuft")
             check(finds_face(results / "bildschirm.png"), "Gesicht in der Vorschau auf dem Bildschirm")
-            subprocess.run(["osascript", "-e", f'tell application "{app}" to quit'], check=True, timeout=60)
-            check(process.wait(timeout=30) == 0, "Beenden über das App-Menü")
+            quit_app(process.pid)
+            check(process.wait(timeout=30) == 0, "Beenden wie über das Dock")
         finally:
             process.kill()
     log = system.log_path().read_text("utf-8")
