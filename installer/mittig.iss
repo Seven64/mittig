@@ -24,6 +24,10 @@ DisableWelcomePage=no
 OutputBaseFilename=Mittig-Setup-{#Version}
 Compression=lzma2/max
 SolidCompression=yes
+#ifdef Signieren
+SignTool=signieren
+SignedUninstaller=yes
+#endif
 SetupIconFile=..\src\mittig\assets\app.ico
 UninstallDisplayIcon={app}\Mittig.exe
 UninstallDisplayName=Mittig

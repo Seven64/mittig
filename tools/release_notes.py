@@ -1,6 +1,6 @@
 """Prüft Tag gegen Version und gibt den Abschnitt aus dem Changelog als Release-Text aus.
 
-Aufruf: python tools/release_notes.py v2.0.0"""
+Aufruf: python tools/release_notes.py v2.0.0 [signiert]"""
 
 import re
 import sys
@@ -10,9 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 HINT = """
 ---
 
-**Installieren:** `Mittig-Setup-{version}.exe` laden und starten. Die Datei ist nicht signiert, Windows warnt deshalb.
+**Installieren:** `Mittig-Setup-{version}.exe` laden und starten. {signature}
 Vorher die [Prüfsumme vergleichen](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#prüfsumme-vergleichen).
 """
+SIGNED = "Die Datei ist signiert, Windows kann bei einer neuen Version trotzdem anfangs warnen."
+UNSIGNED = "Die Datei ist nicht signiert, Windows warnt deshalb."
 
 
 def main() -> None:
@@ -24,7 +26,8 @@ def main() -> None:
     section = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S)
     if not section or not section[1].strip():
         sys.exit(f"In CHANGELOG.md fehlt der Abschnitt [{version}]")
-    print(section[1].strip() + "\n" + HINT.format(version=version))
+    signature = SIGNED if "signiert" in sys.argv[2:] else UNSIGNED
+    print(section[1].strip() + "\n" + HINT.format(version=version, signature=signature))
 
 
 if __name__ == "__main__":
