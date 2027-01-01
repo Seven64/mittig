@@ -23,7 +23,11 @@ jobs:
     needs: vorab
     permissions:
       contents: read
+      id-token: write
     uses: ./.github/workflows/ci.yml
+    with:
+      # Ist Azure eingerichtet, wird immer signiert. Schlägt das fehl, gibt es kein Release.
+      signatur: ${{ vars.AZURE_SIGNING_ACCOUNT != '' && 'azure' || '' }}
 
   veroeffentlichen:
     name: Release anlegen
@@ -42,5 +46,7 @@ jobs:
           name: setup
           path: setup
       - run: cd setup && sha256sum --check SHA256SUMS
-      - run: python3 tools/release_notes.py "$GITHUB_REF_NAME" > notes.md
+      - run: python3 tools/release_notes.py "$GITHUB_REF_NAME" $SIGNIERT > notes.md
+        env:
+          SIGNIERT: ${{ vars.AZURE_SIGNING_ACCOUNT != '' && 'signiert' || '' }}
       - run: gh release create "$GITHUB_REF_NAME" setup/* --verify-tag --latest --title "Mittig ${GITHUB_REF_NAME#v}" --notes-file notes.md

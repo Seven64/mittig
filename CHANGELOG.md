@@ -3,6 +3,12 @@
 Alle wichtigen Änderungen an Mittig. Aufbau nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Setup-Dateien und Prüfsummen stehen
 beim jeweiligen [Release](https://github.com/Seven64/mittig/releases).
 
+## [Unveröffentlicht]
+
+### Hinzugefügt
+
+- Release-Ablauf, vorbereitet für ein signiertes Setup ([CODE-SIGNING.md](https://github.com/Seven64/mittig/blob/main/docs/CODE-SIGNING.md)).
+
 ## [2.0.0] - 2026-12-29
 
 **Neuer Name:** Aus „Head-Tracking“ wird **Mittig**. Links auf das alte Repository führen automatisch weiter.

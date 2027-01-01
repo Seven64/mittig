@@ -63,4 +63,4 @@ Nach einer Änderung am gemeinsamen Speicher müssen `native/vcam/shared.h`, `sr
 3. Tag setzen: `git tag vx.y.z` und `git push origin vx.y.z`.
 
 Der Lauf [release.yml](../.github/workflows/release.yml) baut alles neu, installiert das Setup zur Probe und legt das Release mit Setup und
-`SHA256SUMS` an. Passt der Tag nicht zur Version oder fehlt der Abschnitt im Changelog, bricht er vorher ab.
+`SHA256SUMS` an. Ist Azure eingerichtet, signiert er auch: [CODE-SIGNING.md](CODE-SIGNING.md). Passt der Tag nicht zur Version oder fehlt der Abschnitt im Changelog, bricht er vorher ab.

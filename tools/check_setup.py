@@ -55,6 +55,10 @@ def main() -> None:
     for bits in (64, 32):
         check(vcam.registered_dll(bits) == app / "kamera" / __version__ / f"MittigCam{bits}.dll", f"Kamera {bits} Bit")
     check(list((app / "lizenzen").glob("*LGPL*")), "Lizenztexte vorhanden")
+    if os.environ.get("SIGNATUR"):  # Setup, Uninstaller und jede installierte Programmdatei
+        for path in (setup, app / "unins000.exe", app):
+            command = ["pwsh", "-NoProfile", "-File", ROOT / "tools/signieren.ps1", "-Pfad", path, "-Pruefen"]
+            check(subprocess.run(command).returncode == 0, f"Signatur: {path.name}")
 
     # Kopie der DLL laden: Die installierte darf beim Entfernen nicht in Benutzung sein.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
