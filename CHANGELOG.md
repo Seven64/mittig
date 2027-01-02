@@ -13,7 +13,7 @@ beim jeweiligen [Release](https://github.com/Seven64/mittig/releases).
 
 ### Geändert
 
-- Liefert die Webcam fünf Sekunden lang kein Bild, gilt sie als ausgefallen, auch wenn ein einzelner Leseversuch hängt.
+- Liefert die Webcam fünf Sekunden lang kein Bild, gilt sie als ausgefallen, auch wenn die Leseversuche lange dauern.
 
 ## [2.0.0] - 2026-12-29
 

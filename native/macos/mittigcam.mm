@@ -139,7 +139,10 @@ MITTIG_API int MtSend(MtCamera *camera, const uint8_t *pixels, int stride) {
         if (CMSimpleQueueGetCount(camera->queue) >= CMSimpleQueueGetCapacity(camera->queue)) return 0;
         CVPixelBufferRef image = nullptr;
         if (CVPixelBufferPoolCreatePixelBuffer(nullptr, camera->pool, &image) != kCVReturnSuccess) return -1;
-        CVPixelBufferLockBaseAddress(image, 0);
+        if (CVPixelBufferLockBaseAddress(image, 0) != kCVReturnSuccess) {
+            CVPixelBufferRelease(image);
+            return -1;
+        }
         uint8_t *target = (uint8_t *)CVPixelBufferGetBaseAddress(image);
         size_t targetStride = CVPixelBufferGetBytesPerRow(image);
         for (int y = 0; y < camera->height; y++)

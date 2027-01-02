@@ -1,9 +1,11 @@
 """Ausgabe an die Kamera von OBS, mit nachgebauter Bibliothek. Der letzte Teil braucht macOS."""
 
 import sys
+import threading
 import time
 from types import SimpleNamespace
 
+import cv2
 import numpy as np
 import pytest
 
@@ -104,13 +106,29 @@ def test_echte_bibliothek_antwortet():
 
 
 @pytest.mark.skipif(sys.platform != "darwin" or not vcam.is_registered(), reason="OBS-Kamera ist nicht eingerichtet")
-def test_obs_kamera_nimmt_bilder_an():
-    camera = vcam.VirtualCamera()
-    try:
-        for _ in range(60):
-            camera.send(np.full((720, 1280, 3), 120, np.uint8))
+def test_ganzer_weg_bis_in_eine_andere_app():
+    color = np.array((200, 40, 120))
+    camera, stop = vcam.VirtualCamera(), threading.Event()
+
+    def feed():
+        while not stop.is_set():
+            camera.send(np.full((720, 1280, 3), color, np.uint8))
             time.sleep(1 / 30)
-        assert camera._handle is not None
-        assert time.monotonic() - camera._last_sent < 1
+
+    thread = threading.Thread(target=feed)
+    thread.start()
+    try:
+        buffer = vcam.ctypes.create_string_buffer(65536)
+        vcam.library().MtListCameras(buffer, len(buffer))
+        names = [line.split("\t")[0] for line in buffer.value.decode().splitlines()]
+        reader = cv2.VideoCapture(names.index(vcam.CAMERA_NAME), cv2.CAP_AVFOUNDATION)
+        for _ in range(60):
+            ok, image = reader.read()
+        reader.release()
+        assert ok
+        # großzügig, weil macOS die Farben umrechnet; das Hinweisbild von OBS liegt weit daneben
+        assert np.abs(image.reshape(-1, 3).mean(0) - color).max() < 40 and image.std(axis=(0, 1)).max() < 5
     finally:
+        stop.set()
+        thread.join()
         camera.close()

@@ -13,7 +13,7 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QDir, QLockFile, QObject
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from . import APP_NAME, __version__
@@ -56,8 +56,9 @@ def can_autostart() -> bool:
     """Nur die gepackte App: Beim Start aus dem Quelltext stünde sonst python.exe im Autostart.
 
     Unter macOS auch nicht direkt aus dem DMG oder dem Download-Ordner, dort ist der Pfad nicht von Dauer."""
-    temporary = sys.executable.startswith("/Volumes/") or "/AppTranslocation/" in sys.executable
-    return bool(getattr(sys, "frozen", False)) and not temporary
+    temporary = ("/Volumes/", str(Path.home() / "Downloads") + "/")
+    fixed = not sys.executable.startswith(temporary) and "/AppTranslocation/" not in sys.executable
+    return bool(getattr(sys, "frozen", False)) and fixed
 
 
 def launch_agent_path() -> Path:
@@ -103,6 +104,9 @@ class SingleInstance(QObject):
         super().__init__()
         self._name = f"{APP_NAME}-{os.environ.get('USERNAME') or os.environ.get('USER', '')}"
         self._on_activate = on_activate
+        # Unter macOS: hält zwei gleichzeitige Starts auseinander. Nach einem Absturz gibt Qt die Sperre selbst frei.
+        self._lock = QLockFile(QDir.temp().filePath(f"{self._name}.lock"))
+        self._lock.setStaleLockTime(0)
         self._server = QLocalServer(self)
         self._server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
         self._server.newConnection.connect(self._connected)
@@ -113,8 +117,12 @@ class SingleInstance(QObject):
         if socket.waitForConnected(500):
             socket.disconnectFromServer()
             return False
-        QLocalServer.removeServer(self._name)  # unter macOS bleibt nach einem Absturz eine Datei liegen
-        self._server.listen(self._name)
+        if sys.platform != "win32":
+            if not self._lock.tryLock(0) and self._lock.error() == QLockFile.LockError.LockFailedError:
+                return False  # eine andere Instanz startet gerade
+            QLocalServer.removeServer(self._name)  # nach einem Absturz bleibt die Datei liegen
+        if not self._server.listen(self._name):
+            logging.warning("Ein zweiter Start findet dieses Fenster nicht: %s", self._server.errorString())
         return True
 
     def _connected(self) -> None:
