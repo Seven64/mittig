@@ -7,7 +7,13 @@ beim jeweiligen [Release](https://github.com/Seven64/mittig/releases).
 
 ### Hinzugefügt
 
+- **App für macOS ab Version 15**, als DMG für Apple Silicon und Intel. Das Bild geht dort an „OBS Virtual Camera“, OBS Studio muss deshalb
+  installiert sein: [Installation unter macOS](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#macos).
 - Release-Ablauf, vorbereitet für ein signiertes Setup ([CODE-SIGNING.md](https://github.com/Seven64/mittig/blob/main/docs/CODE-SIGNING.md)).
+
+### Geändert
+
+- Liefert die Webcam fünf Sekunden lang kein Bild, gilt sie als ausgefallen, auch wenn die Leseversuche lange dauern.
 
 ## [2.0.0] - 2026-12-29
 

@@ -10,8 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 HINT = """
 ---
 
-**Installieren:** `Mittig-Setup-{version}.exe` laden und starten. {signature}
-Vorher die [Prüfsumme vergleichen](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#prüfsumme-vergleichen).
+**Windows:** `Mittig-Setup-{version}.exe` laden und starten. {signature}
+**macOS ab 15:** `Mittig-{version}-macOS-Apple-Silicon.dmg` (M1 und neuer) oder `Mittig-{version}-macOS-Intel.dmg`
+laden. Zusätzlich nötig ist OBS Studio: [Installation unter macOS](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#macos).
+
+Die DMGs sind nicht bei Apple beglaubigt, macOS blockiert deshalb den ersten Start. Vor dem Öffnen die
+[Prüfsumme vergleichen](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#prüfsumme-vergleichen).
 """
 SIGNED = "Die Datei ist signiert, Windows kann bei einer neuen Version trotzdem anfangs warnen."
 UNSIGNED = "Die Datei ist nicht signiert, Windows warnt deshalb."

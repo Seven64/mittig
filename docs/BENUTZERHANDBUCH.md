@@ -3,6 +3,11 @@
 **Stand:** 2026-12-29, Version 2.0.0. Für alle, die Mittig in Videokonferenzen oder Streams nutzen. Noch nicht installiert:
 [Installation](INSTALLATION.md)
 
+> [!NOTE]
+> **Am Mac** gilt dieses Handbuch mit diesen Unterschieden: Die Kamera heißt in Video-Apps „OBS Virtual Camera“ statt „Mittig Camera“. Statt
+> im Infobereich läuft Mittig in der Menüleiste weiter, ein Klick auf das Symbol zeigt „Pause“ und „Beenden“, ein Klick auf das Dock holt das
+> Fenster zurück. Beendet wird mit `⌘`+`Q`. Weitere Punkte stehen unter [Hilfe am Mac](#am-mac).
+
 ## Inhalt
 
 1. [Loslegen](#1-loslegen)
@@ -131,6 +136,16 @@ Beim Schließen des Fensters läuft Mittig im Infobereich neben der Uhr weiter. 
 | Das Bild ist unscharf | „Größe des Gesichts“ oder „Höchster Zoom“ verringern, Webcam auf 1920 × 1080 stellen |
 | Der Ausschnitt ist unruhig | „Ruhe“ erhöhen |
 | Die Kamera folgt der falschen Person | Kurz auf „Verfolgung“ aus und wieder ein klicken. Mittig wählt dann das größte Gesicht |
+
+### Am Mac
+
+| Problem | Abhilfe |
+|---|---|
+| Roter Hinweis zu „OBS Virtual Camera“ | [OBS einmal einrichten](INSTALLATION.md#obs-einmal-einrichten). Der Hinweis verschwindet dann von selbst |
+| Die Video-App zeigt das Hinweisbild von OBS | Mittig starten. Die virtuelle Kamera in OBS selbst muss gestoppt sein, sonst senden beide |
+| „Mittig darf die Kamera nicht benutzen“ | *Systemeinstellungen → Datenschutz & Sicherheit → Kamera*: Mittig erlauben und neu starten |
+| Es steht immer „Bereit“, obwohl eine App das Bild zeigt | Das ist normal, macOS meldet nicht, ob jemand zuschaut |
+| „Beim Anmelden starten“ ist grau | Mittig in den Ordner „Programme“ ziehen und von dort öffnen |
 
 Hilft das nicht, bitte ein [Issue anlegen](https://github.com/Seven64/mittig/issues/new/choose). „Protokoll öffnen“ zeigt den Ordner mit der
 Datei `mittig.log`, die bei der Suche hilft.

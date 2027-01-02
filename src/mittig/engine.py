@@ -7,6 +7,7 @@ immer nur das neueste Bild, eine langsame CPU bremst deshalb das Video nicht.
 from __future__ import annotations
 
 import logging
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -15,15 +16,20 @@ from dataclasses import dataclass, field, replace
 import cv2
 import numpy as np
 
-from . import vcam
 from .detector import FaceDetector
 from .settings import CAPTURE_SIZES, OUTPUT_SIZES, Settings
 from .tracking import Face, Framer, Selector, View
+
+if sys.platform == "win32":
+    from . import vcam
+else:
+    from . import vcam_macos as vcam
 
 log = logging.getLogger(__name__)
 
 DETECTIONS_PER_SECOND = 15
 RETRY_SECONDS = 2.0
+LOST_SECONDS = 5.0  # so lange darf die Webcam kein Bild liefern
 BLACK = (10, 10, 10)
 
 
@@ -99,9 +105,11 @@ def pause_image(size: tuple[int, int]) -> np.ndarray:
 
 
 class Webcam:
-    """Echte Kamera über DirectShow, gesucht nach Gerätepfad statt nach Nummer."""
+    """Echte Kamera über DirectShow oder AVFoundation, gesucht nach Gerätepfad statt nach Nummer."""
 
     def __init__(self, key: str, size: tuple[int, int]) -> None:
+        if sys.platform == "darwin":
+            self._check_access()
         cameras = vcam.list_cameras()
         if not cameras:
             raise CameraError("Keine Webcam gefunden. Bitte eine Kamera anschließen.")
@@ -111,14 +119,27 @@ class Webcam:
                 raise CameraError("Die gewählte Webcam ist nicht angeschlossen.")
             info = cameras[0]
         self.name = info.name
-        self._capture = cv2.VideoCapture(info.index, cv2.CAP_DSHOW)
+        self._capture = cv2.VideoCapture(info.index, cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_AVFOUNDATION)
         if not self._capture.isOpened():
             raise CameraError(f"„{info.name}“ lässt sich nicht öffnen. Vielleicht benutzt sie gerade eine andere App.")
-        # MJPG zuerst: Unkomprimiert schaffen viele USB-Kameras in HD nur wenige Bilder pro Sekunde.
-        self._capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter.fourcc(*"MJPG"))
+        if sys.platform == "win32":
+            # MJPG zuerst: Unkomprimiert schaffen viele USB-Kameras in HD nur wenige Bilder pro Sekunde.
+            self._capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter.fourcc(*"MJPG"))
         self._capture.set(cv2.CAP_PROP_FRAME_WIDTH, size[0])
         self._capture.set(cv2.CAP_PROP_FRAME_HEIGHT, size[1])
-        self._capture.set(cv2.CAP_PROP_FPS, 30)
+        if sys.platform == "win32":  # macOS wählt die Bildrate passend zur Auflösung
+            self._capture.set(cv2.CAP_PROP_FPS, 30)
+
+    @staticmethod
+    def _check_access() -> None:
+        access = vcam.camera_access()
+        if access == vcam.ACCESS_ASKING:
+            raise CameraError("macOS fragt nach dem Kamerazugriff. Bitte erlauben.")
+        if access != vcam.ACCESS_GRANTED:
+            raise CameraError(
+                "Mittig darf die Kamera nicht benutzen. Bitte in den Systemeinstellungen unter "
+                "„Datenschutz & Sicherheit“ → „Kamera“ erlauben und Mittig neu starten."
+            )
 
     def read(self) -> np.ndarray | None:
         ok, frame = self._capture.read()
@@ -308,7 +329,7 @@ class Engine:
             now = time.perf_counter()
             if frame is None:
                 failures += 1
-                if failures > 30:
+                if failures > 30 or now - last > LOST_SECONDS:  # unter macOS wartet jeder Fehlversuch eine Sekunde
                     return True
                 time.sleep(0.03)
                 continue

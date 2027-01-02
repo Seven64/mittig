@@ -22,7 +22,7 @@ concurrency:
 # fremden Code in das Setup bringen.
 jobs:
   windows:
-    name: Testen und Setup bauen
+    name: Windows, testen und Setup bauen
     runs-on: windows-2025
     timeout-minutes: 40
     # Azure nimmt nur Anmeldungen aus dieser Umgebung an, ein Lauf für einen Pull Request kann also nicht signieren
@@ -68,7 +68,47 @@ jobs:
         run: uv run python tools/check_setup.py (Get-Item build/setup/*.exe)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ env.SIGNATUR == 'test' && 'setup-testsignatur' || 'setup' }}
+          # Mit dem Wegwerf-Zertifikat signierte Dateien dürfen nie in ein Release, release.yml lädt nur setup-*
+          name: ${{ env.SIGNATUR == 'test' && 'testsignatur-windows' || 'setup-windows' }}
+          path: build/setup
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    name: macOS (${{ matrix.chip }}), testen und DMG bauen
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chip: arm64, runner: macos-15 }
+          - { chip: intel, runner: macos-15-intel }
+    env:
+      UV_FROZEN: "1"
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.17
+      - run: uv sync
+      - name: Kameraanbindung bauen
+        run: uv run python tools/build.py kamera
+      - run: uv run pytest -v
+      - name: App und DMG bauen
+        run: uv run python tools/build.py app setup
+      - name: App aus dem DMG starten, prüfen, beenden
+        run: uv run python tools/check_dmg.py build/setup/*.dmg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pruefung-macos-${{ matrix.chip }}
+          path: build/pruefung
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-macos-${{ matrix.chip }}
           path: build/setup
           if-no-files-found: error
           retention-days: 7

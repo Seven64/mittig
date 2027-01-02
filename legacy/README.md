@@ -1,7 +1,7 @@
 # Version 1: Skript für macOS und Linux
 
-Das ursprüngliche `head_tracking.py`, unverändert. Mittig ab Version 2 gibt es nur für Windows. Wer macOS oder Linux nutzt, kann dieses Skript
-weiter verwenden, neue Funktionen bekommt es nicht.
+Das ursprüngliche `head_tracking.py`, unverändert. Mittig gibt es inzwischen als App für Windows und macOS. Wer Linux nutzt, kann dieses
+Skript weiter verwenden, neue Funktionen bekommt es nicht.
 
 ```sh
 python3 -m venv venv && . venv/bin/activate

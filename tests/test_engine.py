@@ -1,24 +1,42 @@
 """Bildkette mit einer Videodatei statt der Webcam."""
 
+import sys
 import time
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import pytest
 
 from mittig import engine as engine_module
-from mittig import vcam
-from mittig.engine import CameraError, Engine, Webcam, pause_image, render
+from mittig.engine import CameraError, Engine, Webcam, pause_image, render, vcam
 from mittig.settings import Settings
 from mittig.tracking import View
 
 DEMO = Path(__file__).parents[1] / "video" / "VCbhYCzgBF.mp4"
 
 
+class CountingCamera:
+    """Ohne gemeinsamen Speicher (macOS): zählt nur die Bilder."""
+
+    in_use = False
+
+    def __init__(self):
+        self._header = SimpleNamespace(sequence=0)
+
+    def send(self, _):
+        self._header.sequence += 1
+
+    def close(self):
+        pass
+
+
 @pytest.fixture
 def output():
+    if sys.platform != "win32":
+        return CountingCamera()
     return vcam.VirtualCamera(f"Local\\MittigTest.{uuid.uuid4()}")
 
 
@@ -143,6 +161,7 @@ def test_verfolgung_aus_zeigt_wieder_das_ganze_bild(clip, output):
 def test_ohne_webcam_gibt_es_eine_meldung_und_neue_versuche(monkeypatch, output):
     attempts, states = [], []
     monkeypatch.setattr(engine_module.vcam, "list_cameras", lambda: attempts.append(1) or [])
+    monkeypatch.setattr(Webcam, "_check_access", lambda _: None)
     monkeypatch.setattr(engine_module, "RETRY_SECONDS", 0.2)
     e = Engine(Settings(), on_status=states.append, output=output)
     e.start()
@@ -155,5 +174,6 @@ def test_ohne_webcam_gibt_es_eine_meldung_und_neue_versuche(monkeypatch, output)
 
 def test_abgezogene_webcam_wird_nicht_stillschweigend_ersetzt(monkeypatch):
     monkeypatch.setattr(engine_module.vcam, "list_cameras", lambda: [vcam.CameraInfo(0, "Andere", "pfad")])
+    monkeypatch.setattr(Webcam, "_check_access", lambda _: None)
     with pytest.raises(CameraError, match="nicht angeschlossen"):
         Webcam("fehlt", (1280, 720))

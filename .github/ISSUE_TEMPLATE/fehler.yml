@@ -26,8 +26,8 @@ body:
   - type: input
     id: umgebung
     attributes:
-      label: Windows, Webcam und Video-App
-      placeholder: Windows 11, HD Webcam, Teams
+      label: Betriebssystem, Webcam und Video-App
+      placeholder: Windows 11 oder macOS 15 (M2), HD Webcam, Teams
   - type: textarea
     id: protokoll
     attributes:

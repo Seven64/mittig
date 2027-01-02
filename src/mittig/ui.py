@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 import threading
 from collections.abc import Callable
 from datetime import datetime
@@ -45,12 +46,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import APP_NAME, REPO_URL, __version__, system, vcam
-from .engine import Engine, Frame, Status
+from . import APP_NAME, REPO_URL, __version__, system
+from .engine import Engine, Frame, Status, vcam
 from .settings import Settings, save
 
 log = logging.getLogger(__name__)
 ASSETS = Path(__file__).parent / "assets"
+MACOS = sys.platform == "darwin"
+FONTS = '".AppleSystemUIFont"' if MACOS else '"Segoe UI Variable Text", "Segoe UI"'
 
 COLORS = {
     "light": {
@@ -80,7 +83,7 @@ COLORS = {
 }
 
 STYLE = """\
-* {{ font-family: "Segoe UI Variable Text", "Segoe UI"; font-size: 13px; color: {ink}; }}
+* {{ font-family: {fonts}; font-size: 13px; color: {ink}; }}
 QMainWindow, #stage {{ background: {bg}; }}
 #panel, #content {{ background: {surface}; }}
 #panel {{ border: none; border-left: 1px solid {line}; }}
@@ -152,7 +155,9 @@ def set_up_theme(app: QApplication) -> None:
         ):
             palette.setColor(role, QColor(c[name]))
         app.setPalette(palette)
-        app.setStyleSheet(STYLE.format(**c, assets=ASSETS.as_posix(), theme="dark" if is_dark() else "light"))
+        app.setStyleSheet(
+            STYLE.format(**c, fonts=FONTS, assets=ASSETS.as_posix(), theme="dark" if is_dark() else "light")
+        )
 
     apply()
     app.styleHints().colorSchemeChanged.connect(apply)
@@ -160,6 +165,14 @@ def set_up_theme(app: QApplication) -> None:
 
 def create_app_icon() -> QIcon:
     return QIcon(str(ASSETS / "app.ico"))
+
+
+def create_tray_icon() -> QIcon:
+    if not MACOS:
+        return create_app_icon()
+    icon = QIcon(str(ASSETS / "mark-black.svg"))
+    icon.setIsMask(True)  # macOS färbt es passend zur Menüleiste
+    return icon
 
 
 def number(value: float, digits: int = 1) -> str:
@@ -371,7 +384,7 @@ class MainWindow(QMainWindow):
         self.track_button = self._button("Verfolgung", "Dem Gesicht folgen oder das ganze Bild zeigen (T)", True)
         self.track_button.toggled.connect(lambda on: self._change("tracking", on))
         self._controls.append(lambda: self.track_button.setChecked(self.settings.tracking))
-        snapshot = self._button("Bild speichern", "Speichert das Ergebnis im Ordner Bilder\\Mittig (S)")
+        snapshot = self._button("Bild speichern", f"Speichert das Ergebnis im Ordner {Path('Bilder', APP_NAME)} (S)")
         snapshot.clicked.connect(self._snapshot)
         for button in (self.pause_button, self.track_button, snapshot):
             bar.addWidget(button)
@@ -404,7 +417,7 @@ class MainWindow(QMainWindow):
         self.notice = QFrame(objectName="notice")
         box = QVBoxLayout(self.notice)
         self.notice_text = QLabel(wordWrap=True)
-        notice_button = self._button("Kamera einrichten")
+        notice_button = self._button("OBS öffnen" if MACOS else "Kamera einrichten")
         notice_button.clicked.connect(self._register_camera)
         box.addWidget(self.notice_text)
         box.addWidget(notice_button)
@@ -431,7 +444,7 @@ class MainWindow(QMainWindow):
 
         self._section("Programm")
         self._check("Beim Schließen weiterlaufen", "close_to_tray")
-        autostart = QCheckBox("Mit Windows starten")
+        autostart = QCheckBox("Beim Anmelden starten" if MACOS else "Mit Windows starten")
         autostart.setChecked(system.autostart_enabled())
         autostart.setEnabled(system.can_autostart())
         autostart.toggled.connect(self._set_autostart)
@@ -519,7 +532,7 @@ class MainWindow(QMainWindow):
     def _build_tray(self) -> bool:
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return False
-        self.tray = QSystemTrayIcon(create_app_icon(), self)
+        self.tray = QSystemTrayIcon(create_tray_icon(), self)
         self.tray.setToolTip(APP_NAME)
         menu = QMenu(self)
         menu.addAction("Fenster öffnen", self.bring_to_front)
@@ -529,8 +542,9 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         menu.addAction("Beenden", self.quit)
         self.tray.setContextMenu(menu)
-        clicked = QSystemTrayIcon.ActivationReason.Trigger
-        self.tray.activated.connect(lambda reason: reason == clicked and self.bring_to_front())
+        if not MACOS:  # dort öffnet ein Klick schon das Menü
+            clicked = QSystemTrayIcon.ActivationReason.Trigger
+            self.tray.activated.connect(lambda reason: reason == clicked and self.bring_to_front())
         self.tray.show()
         return True
 
@@ -564,14 +578,26 @@ class MainWindow(QMainWindow):
     # ---- Virtuelle Kamera
 
     def _check_camera_setup(self) -> None:
-        self.notice.setVisible(not vcam.is_registered())
+        ready = vcam.is_registered()
+        self.notice.setVisible(not ready)
+        if not MACOS:
+            self.notice_text.setText(
+                f"„{vcam.CAMERA_NAME}“ ist noch nicht eingerichtet. Andere Apps finden sie deshalb nicht."
+            )
+            return
         self.notice_text.setText(
-            f"„{vcam.CAMERA_NAME}“ ist noch nicht eingerichtet. Andere Apps finden sie deshalb nicht."
+            f"Mittig braucht unter macOS „{vcam.CAMERA_NAME}“ aus OBS Studio. OBS installieren und öffnen, dort "
+            "einmal „Virtuelle Kamera starten“ wählen, die Erweiterung erlauben und OBS wieder beenden."
         )
+        if not ready:  # verschwindet von selbst, sobald OBS die Kamera eingerichtet hat
+            QTimer.singleShot(3000, self, self._check_camera_setup)
 
     def _register_camera(self) -> None:
         if vcam.register():
-            self._check_camera_setup()
+            if not MACOS:
+                self._check_camera_setup()
+        elif MACOS:
+            self.notice_text.setText(f"OBS ließ sich nicht öffnen. Download: {vcam.OBS_DOWNLOAD}")
         else:
             log.error("Registrierung der virtuellen Kamera fehlgeschlagen")
             self.notice_text.setText("Das Einrichten hat nicht geklappt. Bitte Mittig neu installieren.")
@@ -662,10 +688,14 @@ class MainWindow(QMainWindow):
         self.hide()
         if not self.settings.tray_hint_shown:
             self._change("tray_hint_shown", True)
-            self._toast("Mittig läuft im Infobereich weiter. Beenden: Rechtsklick auf das Symbol.")
+            place, click = ("in der Menüleiste", "Klick") if MACOS else ("im Infobereich", "Rechtsklick")
+            self._toast(f"Mittig läuft {place} weiter. Beenden: {click} auf das Symbol.")
+
+    def allow_quit(self) -> None:
+        self._quitting = True
 
     def quit(self) -> None:
-        self._quitting = True
+        self.allow_quit()
         QApplication.quit()
 
     def shut_down(self) -> None:
