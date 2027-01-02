@@ -9,6 +9,7 @@ beim jeweiligen [Release](https://github.com/Seven64/mittig/releases).
 
 - **App für macOS ab Version 15**, als DMG für Apple Silicon und Intel. Das Bild geht dort an „OBS Virtual Camera“, OBS Studio muss deshalb
   installiert sein: [Installation unter macOS](https://github.com/Seven64/mittig/blob/main/docs/INSTALLATION.md#macos).
+- Release-Ablauf, vorbereitet für ein signiertes Setup ([CODE-SIGNING.md](https://github.com/Seven64/mittig/blob/main/docs/CODE-SIGNING.md)).
 
 ### Geändert
 

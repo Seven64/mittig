@@ -1,8 +1,9 @@
 """Baut Mittig für das System, auf dem es läuft: Kamera, App und Setup (Windows) oder DMG (macOS).
 
 Aufruf: python tools/build.py [kamera] [app] [setup] [--ausgabe ORDNER]
-Ohne Angabe laufen alle drei Schritte. Windows braucht für das Setup Inno Setup 6 (ISCC im PATH, im
-Standardordner oder über die Umgebungsvariable ISCC), macOS die Xcode Command Line Tools."""
+Ohne Angabe laufen alle drei Schritte. Mit der Umgebungsvariable SIGNATUR signiert der Schritt „setup“ die App, den
+Uninstaller und das Setup, siehe docs/CODE-SIGNING.md. Das Setup braucht Inno Setup 6 (ISCC im PATH, im
+Standardordner oder über die Umgebungsvariable ISCC). macOS braucht die Xcode Command Line Tools."""
 
 import argparse
 import hashlib
@@ -171,10 +172,19 @@ def find_iscc() -> str:
     sys.exit("Inno Setup 6 fehlt: winget install JRSoftware.InnoSetup")
 
 
+SIGN = ("pwsh", "-NoProfile", "-File", ROOT / "tools/signieren.ps1", "-Pfad")
+
+
 def build_setup(out: Path) -> None:
     target = out / "setup"
     app = out / "app" / "Mittig"
-    run(find_iscc(), "/Qp", f"/DVersion={VERSION}", f"/DApp={app}", f"/O{target}", ROOT / "installer/mittig.iss")
+    options = []
+    if os.environ.get("SIGNATUR"):
+        run(*SIGN, app)
+        # Inno Setup ruft das für Setup und Uninstaller auf. $q: Anführungszeichen, $f: Datei samt Anführungszeichen
+        options = ["/DSignieren", f"/Ssignieren=pwsh -NoProfile -File $q{SIGN[3]}$q -Pfad $f"]
+    options += [f"/DVersion={VERSION}", f"/DApp={app}", f"/O{target}"]
+    run(find_iscc(), "/Qp", *options, ROOT / "installer/mittig.iss")
     write_checksum(target / f"Mittig-Setup-{VERSION}.exe")
 
 

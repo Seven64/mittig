@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_call: # release.yml baut mit denselben Schritten
+    inputs:
+      signatur:
+        description: "leer, test oder azure, siehe docs/CODE-SIGNING.md"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -20,8 +25,19 @@ jobs:
     name: Windows, testen und Setup bauen
     runs-on: windows-2025
     timeout-minutes: 40
+    # Azure nimmt nur Anmeldungen aus dieser Umgebung an, ein Lauf für einen Pull Request kann also nicht signieren
+    environment: ${{ inputs.signatur == 'azure' && 'signatur' || '' }}
+    permissions:
+      contents: read
+      id-token: write # Anmeldung bei Azure ohne gespeichertes Passwort
     env:
       UV_FROZEN: "1"
+      # Pull Requests prüfen den Ablauf mit einem Wegwerf-Zertifikat
+      SIGNATUR: ${{ inputs.signatur || (github.event_name == 'pull_request' && 'test') || '' }}
+      SIGNATUR_HERAUSGEBER: ${{ vars.SIGNATUR_HERAUSGEBER }}
+      AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+      AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+      AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,8 +51,19 @@ jobs:
       - name: Virtuelle Kamera registrieren
         run: uv run python -c "import sys; sys.path.insert(0, 'src'); from mittig import vcam; sys.exit(not vcam.register())"
       - run: uv run pytest -v
-      - name: App und Setup bauen
-        run: uv run python tools/build.py app setup
+      - name: App bauen
+        run: uv run python tools/build.py app
+      - if: env.SIGNATUR == 'test'
+        name: Wegwerf-Zertifikat anlegen
+        run: tools/signieren.ps1 -Testzertifikat
+      - if: env.SIGNATUR == 'azure'
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Setup bauen
+        run: uv run python tools/build.py setup
       - name: Setup installieren, prüfen, entfernen
         run: uv run python tools/check_setup.py (Get-Item build/setup/*.exe)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

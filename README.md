@@ -129,7 +129,7 @@ Demo-Video der ersten Version: [ansehen](video/VCbhYCzgBF.mp4)
 - **Windows: Nur Desktop-Apps und Browser.** Die Kamera-App von Windows und andere Store-Apps, die nur den neuen Kameraweg von Windows nutzen, zeigen
   „Mittig Camera“ nicht an.
 - **Zoom kostet Schärfe.** Mittig vergrößert einen Ausschnitt. Mit einer Webcam in 1080p bleibt mehr übrig als mit 720p.
-- **Nicht signiert.** Für ein Zertifikat gibt es noch keinen Plan.
+- **Noch nicht signiert.** Der Ablauf ist vorbereitet, das Zertifikat fehlt noch: [CODE-SIGNING.md](docs/CODE-SIGNING.md)
 - **Windows auf ARM** ist nicht getestet.
 
 ## Dokumentation
